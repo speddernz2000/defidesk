@@ -111,14 +111,22 @@ export function mount(root) {
     const accs = await req('eth_accounts'); if (!accs[0] || !C.same(accs[0], st.account)) throw new Error('The wallet account changed. Reconnect and review again.');
     if (parseInt(await req('eth_chainId'), 16) !== chain().id) throw new Error(`Your wallet is not on ${chain().name}.`);
   }
+  const withTimeout = (p, ms, text) => Promise.race([p, new Promise((_, rej) => setTimeout(() => rej(new Error(text)), ms))]);
   async function connect() {
+    if (st.connecting) return;
+    st.connecting = true; st.message = null; st.status = 'Looking for your wallet…'; renderNet(); renderEntry(false);
     try {
-      st.message = null; st.provider = st.provider || await findProvider();
-      if (!st.provider) { st.message = { err: true, text: 'No wallet found. Install MetaMask in this browser (on iPad use the MetaMask app’s browser), then reload.' }; return renderAll(); }
-      const accs = await req('eth_requestAccounts'); st.account = C.isAddress(accs?.[0]) ? accs[0] : null;
-      await ensureChain(); bindWalletEvents(); await loadPools();
-    } catch (e) { st.message = { err: true, text: walletError(e) }; }
-    renderAll(); loadPositions();
+      st.provider = st.provider || await findProvider();
+      if (!st.provider) throw new Error('No wallet found. Install MetaMask in this browser (on iPad use the MetaMask app’s browser), then reload.');
+      st.status = 'Waiting for MetaMask… approve the connection in its popup. If no popup appears, click the MetaMask icon in your toolbar.'; renderNet();
+      const accs = await withTimeout(req('eth_requestAccounts'), 90000, 'MetaMask did not respond after 90 seconds. Open the MetaMask extension (it may be locked or have a pending request), then press Connect again.');
+      st.account = C.isAddress(accs?.[0]) ? accs[0] : null;
+      if (!st.account) throw new Error('MetaMask did not return an account.');
+      st.status = 'Checking network…'; renderNet();
+      await withTimeout(ensureChain(), 90000, 'Approve the network switch in MetaMask, then press Connect again.');
+      bindWalletEvents(); st.status = 'Loading pools…'; renderNet(); await loadPools();
+    } catch (e) { console.error('Real LP connect failed', e); st.account = st.account && st.provider ? st.account : null; st.message = { err: true, text: walletError(e) }; }
+    st.connecting = false; st.status = ''; renderAll(); loadPositions();
   }
   let bound = false;
   function bindWalletEvents() {
@@ -196,7 +204,9 @@ export function mount(root) {
       h('div', { class: 'split wrap' }, h('div', { class: 'eyebrow' }, 'REAL LIQUIDITY · UNISWAP V3'),
         h('div', { class: 'row gap wrap' },
           h('label', { class: 'row gap small' }, h('input', { type: 'checkbox', checked: st.chainKey === 'sepolia', onchange: (e) => switchNet(e.target.checked ? 'sepolia' : 'base') }), h('span', {}, 'Test network (fake money)')),
-          connected ? h('button', { class: 'btn ghost', onclick: disconnect }, 'Disconnect') : h('button', { class: 'btn', onclick: connect }, 'Connect MetaMask'))),
+          connected ? h('button', { class: 'btn ghost', onclick: disconnect }, 'Disconnect') : h('button', { class: 'btn', onclick: connect, disabled: !!st.connecting }, st.connecting ? 'Connecting…' : 'Connect MetaMask'))),
+      st.status ? h('div', { class: 'cyan small' }, st.status) : null,
+      !connected && st.message ? h('div', { class: st.message.err ? 'banner' : 'up' }, st.message.text) : null,
       connected ? h('div', { class: 'row gap wrap small' }, h('span', { class: 'muted' }, 'Wallet'), h('b', { class: 'mono', title: st.account }, short(st.account)), h('span', { class: 'badge ' + (chain().test ? 'warn' : 'up') }, chain().name.toUpperCase()))
         : h('div', { class: 'muted small' }, 'Connect your wallet to open or manage real positions. We never see your keys; you approve every transaction in your wallet.'),
       st.chainKey === 'sepolia' ? h('div', { class: 'banner' }, 'Test network: uses free test tokens with no real value. Get Base Sepolia ETH from a faucet. The test pool may be thin or have a different price from the real one.') : null);
