@@ -54,7 +54,7 @@ const tag = (p) => tagOf(S.paper.positions, p.id);
 function positionText(p) {
   const d = derive(p), t = trackOf(S.paper.positions, p), days = (Date.now() - p.openedAt) / 86400000;
   return `- ${tag(p)} · ${p.poolName} ${p.version} on ${p.network} · ${p.volatileSymbol} entry ${usd(p.entryPrice)} → now ${usd(p.currentPrice)} · range ${p.lower == null ? 'full' : usd(p.lower)} – ${p.upper == null ? 'full' : usd(p.upper)} · ${d.inRange ? 'IN RANGE' : 'OUT OF RANGE (earning no fees)'} · invested ${usd(p.capital)} · value now ${usd(d.totalValue)} (fees ${usd(p.feesAccrued)}, IL ${pct(d.il * 100)}) · P/L ${d.pnl.toFixed(2)} · pool APR ${p.poolAPR.toFixed(0)}%, est. APR for this range ${d.est.forecast.toFixed(0)}% · open ${days.toFixed(1)} days in this range\n`
-    + `  since first opened: original deposit ${usd(t.originalValue)} at price ${usd(t.origin.entryPrice)} · P/L ${t.pnl.toFixed(2)} · 50/50 HODL value ${usd(t.hodl)} · rebalanced ${t.rebalances} times, costs ${usd(t.costs)}`;
+    + `  since first opened: original deposit ${usd(t.originalValue)} at price ${usd(t.origin.entryPrice)} · P/L ${t.pnl.toFixed(2)} · 50/50 HODL value ${usd(t.hodl)} · 100% ${t.origin.volatileSymbol} HODL value ${usd(t.hodlAll)} · rebalanced ${t.rebalances} times, costs ${usd(t.costs)}`;
 }
 
 function snapshotText() {

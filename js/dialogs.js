@@ -82,7 +82,8 @@ export function openHistory(id) {
   let dlg;
   dlg = open(`HISTORY ${tagOf(S.paper.positions, id)} · ${t.origin.poolName}`, h('div', { class: 'stack' },
     h('div', { class: 'row gap wrap' }, stat('Original deposit', usd(t.originalValue)), stat(isOpen ? 'Value now' : 'Final value', usd(t.value)),
-      stat('Profit / loss', `${signed(t.pnl)} (${t.pnlPct.toFixed(2)}%)`, cls(t.pnl)), stat('HODL value', usd(t.hodl)), stat('vs HODL', signed(t.vsHodl), cls(t.vsHodl))),
+      stat('Profit / loss', `${signed(t.pnl)} (${t.pnlPct.toFixed(2)}%)`, cls(t.pnl)), stat('HODL value', usd(t.hodl)), stat('vs HODL', signed(t.vsHodl), cls(t.vsHodl)),
+      stat(`100% ${t.origin.volatileSymbol} HODL`, usd(t.hodlAll)), stat('vs 100% HODL', signed(t.vsHodlAll), cls(t.vsHodlAll))),
     h('div', { class: 'muted small' }, `Fees earned ${usd(t.fees)} · rebalance costs ${usd(t.costs)} (both already in the value)`),
     h('div', { class: 'tablewrap' }, h('table', {}, h('tr', {}, ['Event', 'Date', 'Price', 'Range', 'Value', 'HODL value', 'Profit / loss'].map((x) => h('th', {}, x))),
       t.legs.map((leg, i) => event(i ? 'Rebalanced' : 'Opened', leg.openedAt, leg.entryPrice, leg, leg.capital)),

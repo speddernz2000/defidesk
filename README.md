@@ -26,3 +26,9 @@ then open http://localhost:8099.
 
 ## Not financial advice
 Estimates (APR, fees, liquidation prices) are simplified models, and paper trading is simulated.
+
+## Real LP tab (real money)
+
+`js/real.js` + `js/chain.js` open and close real Uniswap V3 positions on Base from the user's own MetaMask, without leaving the page (web only; the Mac app has no wallet extension). A "Test network" switch uses Base Sepolia with fake tokens.
+
+Safety rules the code follows: keys never enter the app; every transaction is previewed and needs a typed `CONFIRM`; contract addresses are fixed in `chain.js` and the pool must match the official factory; approvals are for the exact amount only; pool price must be within 2% of the market price and may not move more than 0.5% during confirmation; a dry run (`eth_call`) must pass before the wallet opens; positions go only to the connected account; nothing from this tab is saved or synced; chain text is inserted as text, never HTML. `_headers` sets a strict Content-Security-Policy, so any new external host the app calls must be added to `connect-src` there.

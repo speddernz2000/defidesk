@@ -127,8 +127,9 @@ export function trackOf(positions, p) {
   for (let q; (q = positions.find((x) => x.previousID === legs.at(-1).id && !seen.has(x.id)));) { legs.push(q); seen.add(q.id); }
   const origin = legs[0], latest = legs.at(-1), originalValue = origin.capital, value = derive(latest).totalValue;
   const hodlAt = (price) => originalValue / 2 + (originalValue / 2) * (price / origin.entryPrice);
-  const hodl = hodlAt(latest.currentPrice), pnl = value - originalValue;
-  return { legs, origin, latest, originalValue, value, pnl, pnlPct: (pnl / originalValue) * 100, hodlAt, hodl, vsHodl: value - hodl,
+  const hodlAllAt = (price) => originalValue * (price / origin.entryPrice);
+  const hodl = hodlAt(latest.currentPrice), hodlAll = hodlAllAt(latest.currentPrice), pnl = value - originalValue;
+  return { legs, origin, latest, originalValue, value, pnl, pnlPct: (pnl / originalValue) * 100, hodlAt, hodl, vsHodl: value - hodl, hodlAllAt, hodlAll, vsHodlAll: value - hodlAll,
     fees: legs.reduce((t, x) => t + x.feesAccrued, 0), costs: legs.reduce((t, x) => t + (x.rebalanceCost || 0), 0), rebalances: legs.length - 1 };
 }
 export const isReplaced = (positions, id) => positions.some((p) => p.previousID === id);
